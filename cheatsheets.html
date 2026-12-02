@@ -385,6 +385,7 @@
     <button class="tab-btn" onclick="switchTab('pandas', this)">pandas</button>
     <button class="tab-btn" onclick="switchTab('pathlib', this)">pathlib</button>
     <button class="tab-btn active" onclick="switchTab('basics', this)">Python Basics</button>
+    <button class="tab-btn" onclick="switchTab('rasters', this)">Rasters &amp; Images</button>
     <button class="tab-btn" onclick="switchTab('scipy', this)">SciPy</button>
     <button class="tab-btn" onclick="switchTab('terminal', this)">Terminal</button>
   </div>
@@ -5857,6 +5858,355 @@ pd.concat(pieces, ignore_index=True)</td>
   </div><!-- /sheet-basics -->
 
     <!-- ══════════════════════════════════════
+       SHEET: RASTERS & IMAGES
+  ══════════════════════════════════════ -->
+  <div class="sheet" id="sheet-rasters">
+    <div class="sheet-intro">
+      <div class="sheet-title">Rasters &amp; Images</div>
+      <p class="sheet-desc">Import with <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">import rasterio</code>. A <b>raster</b> is a 2D NumPy array that knows where it is on Earth, so everything from NumPy (masks, <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">axis</code>, <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">np.nanmean</code>) still works. An <b>image</b> is a stack of rasters, one per band. Examples use <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">dem</code> (lower Cedar River valley, WA, ~10 m USGS DEM in degrees) and Sentinel-2 bands of Mt. Rainier (UTM 10N, ~23 m pixels, read with <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">read_band()</code> from Lecture 34).</p>
+    </div>
+
+    <!-- Opening a Raster -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Opening a Raster</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="rasterio open geotiff tif file">
+            <td class="fn">src = rasterio.open(path)</td>
+            <td class="desc">Open a raster file (usually a GeoTIFF). <code>src</code> holds the metadata; the values aren't read yet</td>
+            <td class="ex">src = rasterio.open(data + &quot;rainier_2022-08-30_B04.tif&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(an open file)</td>
+          </tr>
+          <tr data-search="read band 1 array values astype float">
+            <td class="fn">src.read(1).astype(float)</td>
+            <td class="desc">Read band 1 as a 2D array. Bands start at <strong>1</strong>. Make it float so it can hold <code>np.nan</code></td>
+            <td class="ex">values = src.read(1).astype(float)
+values.ndim</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">2</td>
+          </tr>
+          <tr data-search="crs coordinate reference system epsg raster">
+            <td class="fn">src.crs</td>
+            <td class="desc">What the coordinates mean. Degrees or meters? Check before measuring anything</td>
+            <td class="ex">src.crs</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">CRS.from_epsg(32610)</td>
+          </tr>
+          <tr data-search="res resolution cell size pixel size">
+            <td class="fn">src.res</td>
+            <td class="desc">Cell size as (width, height), in the CRS's units</td>
+            <td class="ex">src.res</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(about 23.3, 23.4) in meters</td>
+          </tr>
+          <tr data-search="bounds left bottom right top box extent">
+            <td class="fn">src.bounds</td>
+            <td class="desc">The edges of the grid: left, bottom, right, top</td>
+            <td class="ex">b = src.bounds
+extent = [b.left, b.right, b.bottom, b.top]</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(the four edges, for imshow)</td>
+          </tr>
+          <tr data-search="shape dtypes rows columns uint16">
+            <td class="fn">src.shape, src.dtypes</td>
+            <td class="desc">(rows, columns), and the type the values are stored as</td>
+            <td class="ex">src.dtypes</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(&#x27;uint16&#x27;,)</td>
+          </tr>
+          <tr data-search="nodata fill value nan missing cells">
+            <td class="fn">values[values == src.nodata] = np.nan</td>
+            <td class="desc">Turn the file's fill value into <code>np.nan</code> (Lecture 15), then use the nan-functions</td>
+            <td class="ex">print(src.nodata)
+values[values == src.nodata] = np.nan</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">0.0</td>
+          </tr>
+          <tr data-search="index xy row column coordinates location cell">
+            <td class="fn">src.index(x, y) / src.xy(row, col)</td>
+            <td class="desc">Map coordinates → (row, column), and back to the cell's center</td>
+            <td class="ex">row, col = src.index(x, y)
+values[row, col]</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(the value at that spot)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Plotting a Raster -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Plotting a Raster</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="imshow cmap terrain colorbar raster plot">
+            <td class="fn">ax.imshow(grid, cmap=&quot;terrain&quot;)</td>
+            <td class="desc">Draw a 2D array, row 0 at the top. Save it as <code>im</code> to add a colorbar</td>
+            <td class="ex">im = ax.imshow(dem, cmap=&quot;terrain&quot;, extent=extent)
+fig.colorbar(im, ax=ax, label=&quot;elevation (m)&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(an elevation map with a colorbar)</td>
+          </tr>
+          <tr data-search="extent real coordinates axes labels imshow">
+            <td class="fn">extent=[left, right, bottom, top]</td>
+            <td class="desc">Label the axes with real coordinates instead of row/column numbers. Needed to draw other layers on top</td>
+            <td class="ex">ax.imshow(dem, extent=extent)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(axes in longitude/latitude)</td>
+          </tr>
+          <tr data-search="set_aspect stretch degrees squashed latitude cos">
+            <td class="fn">ax.set_aspect(1 / np.cos(np.radians(mid_lat)))</td>
+            <td class="desc">Un-squash a map drawn in degrees. Not needed in meters (UTM)</td>
+            <td class="ex">mid_lat = (b.bottom + b.top) / 2
+ax.set_aspect(1 / np.cos(np.radians(mid_lat)))</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(the map in true proportions)</td>
+          </tr>
+          <tr data-search="vmin vmax color range cliffs wash out">
+            <td class="fn">vmin=, vmax=</td>
+            <td class="desc">Fix the color range, so a few extreme cells don't wash out everything else</td>
+            <td class="ex">ax.imshow(slope, cmap=&quot;magma&quot;, vmin=0, vmax=40)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(40° and up all the same color)</td>
+          </tr>
+          <tr data-search="layer hillshade alpha transparent on top">
+            <td class="fn">ax.imshow(..., alpha=0.5)</td>
+            <td class="desc">Layer rasters: the last one drawn is on top; <code>alpha</code> lets the one below show through</td>
+            <td class="ex">ax.imshow(shade, cmap=&quot;gray&quot;, extent=extent)
+ax.imshow(dem, cmap=&quot;terrain&quot;, alpha=0.5, extent=extent)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(color elevation over shaded relief)</td>
+          </tr>
+          <tr data-search="contour lines levels elevation origin upper">
+            <td class="fn">ax.contour(grid, levels=[...], origin=&quot;upper&quot;)</td>
+            <td class="desc">Lines of equal value. <code>levels</code> is a <strong>list</strong>, even for one line. <code>origin="upper"</code> matches imshow</td>
+            <td class="ex">ax.contour(dem, levels=[100], colors=&quot;blue&quot;,
+           extent=extent, origin=&quot;upper&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(the 100 m elevation line)</td>
+          </tr>
+          <tr data-search="contour legend legend_elements handles labels">
+            <td class="fn">cs.legend_elements()</td>
+            <td class="desc">Contours don't take <code>label=</code>. Ask them for legend entries, then write your own labels</td>
+            <td class="ex">cs = ax.contour(dem, levels=[100, 200, 400], colors=[&quot;blue&quot;, &quot;green&quot;, &quot;brown&quot;],
+                extent=extent, origin=&quot;upper&quot;)
+handles, labels = cs.legend_elements()
+ax.legend(handles, [&quot;100 m&quot;, &quot;200 m&quot;, &quot;400 m&quot;], title=&quot;elevation&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(a legend for three contour lines)</td>
+          </tr>
+          <tr data-search="axis off hide axes picture image">
+            <td class="fn">ax.axis(&quot;off&quot;)</td>
+            <td class="desc">Hide the axes, for a picture where row and column numbers mean nothing</td>
+            <td class="ex">ax.axis(&quot;off&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(no frame or ticks)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Terrain from a DEM -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Terrain from a DEM</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="cell size degrees to meters 111320 cos latitude convert">
+            <td class="fn">degrees → meters</td>
+            <td class="desc">1° of latitude ≈ 111,320 m; 1° of longitude ≈ 111,320 m × cos(latitude). Do this before a slope if <code>src.crs</code> is in degrees</td>
+            <td class="ex">dy = src.res[1] * 111320
+dx = src.res[0] * 111320 * np.cos(np.radians(mid_lat))</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(cell height and width in m)</td>
+          </tr>
+          <tr data-search="np.gradient 2d slope rows columns two arrays dem">
+            <td class="fn">np.gradient(dem, dy, dx)</td>
+            <td class="desc">The 2D version of Lecture 28: two arrays, the change down the rows and across the columns (m per m)</td>
+            <td class="ex">d_rows, d_cols = np.gradient(dem, dy, dx)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(two arrays, same shape as dem)</td>
+          </tr>
+          <tr data-search="slope degrees arctan sqrt steepness angle">
+            <td class="fn">np.degrees(np.arctan(steepness))</td>
+            <td class="desc">Combine both directions (Pythagoras), then turn rise over run into an angle</td>
+            <td class="ex">steepness = np.sqrt(d_rows**2 + d_cols**2)
+slope = np.degrees(np.arctan(steepness))</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(slope in degrees for every cell)</td>
+          </tr>
+          <tr data-search="mask raster percent steep cells mean elevation">
+            <td class="fn">np.mean(mask) * 100</td>
+            <td class="desc">Masks work on grids just like Lecture 15: the mean of a True/False grid is the fraction that's True</td>
+            <td class="ex">steep = slope &gt; 30
+print(f&quot;{np.mean(steep) * 100:.1f}%&quot;)
+np.nanmean(dem[steep])</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">2.6%
+(mean elevation of the steep cells)</td>
+          </tr>
+          <tr data-search="axis profile row column mean across grid">
+            <td class="fn">np.nanmean(dem, axis=0)</td>
+            <td class="desc">Summarize along an axis (Lecture 16): <code>axis=0</code> uses all the rows, one value per column (a west–east profile)</td>
+            <td class="ex">profile = np.nanmean(dem, axis=0)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(one mean elevation per column)</td>
+          </tr>
+          <tr data-search="hillshade azimuth altitude shaded relief function">
+            <td class="fn">hillshade(dem, dx, dy, azimuth=315, altitude=45)</td>
+            <td class="desc">The Lecture 33 function: 0 (in shadow) to 1 (facing the sun). Light from the northwest, or you get relief inversion</td>
+            <td class="ex">shade = hillshade(dem, dx, dy)
+ax.imshow(shade, cmap=&quot;gray&quot;, extent=extent)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(shaded relief)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Images & Bands -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Images &amp; Bands</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="reflectance 10000 scale stored values sentinel">
+            <td class="fn">values / 10000</td>
+            <td class="desc">Sentinel-2 stores reflectance × 10,000 as whole numbers; divide to get 0 to ~1</td>
+            <td class="ex">red = src.read(1).astype(float) / 10000</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(reflectance, 0 to ~1)</td>
+          </tr>
+          <tr data-search="dstack stack bands rgb color image third axis">
+            <td class="fn">np.dstack([red, green, blue])</td>
+            <td class="desc">Stack 2D bands along a new third axis: shape (rows, cols, 3)</td>
+            <td class="ex">rgb = np.dstack([red, green, blue])
+rgb.shape</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(1063, 1250, 3)</td>
+          </tr>
+          <tr data-search="one pixel one band index rgb [:, :, 1]">
+            <td class="fn">rgb[row, col] / rgb[:, :, i]</td>
+            <td class="desc">One pixel's three colors / one whole band (0 = red, 1 = green, 2 = blue)</td>
+            <td class="ex">rgb[500, 600]
+rgb[:, :, 1].shape</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(three reflectances)
+(1063, 1250)</td>
+          </tr>
+          <tr data-search="imshow rgb clip brighten true color 0 1">
+            <td class="fn">ax.imshow(np.clip(rgb * 3, 0, 1))</td>
+            <td class="desc">Show a true-color image. Float colors must be 0–1; brighten dark land, then clip</td>
+            <td class="ex">ax.imshow(np.clip(rgb * 3, 0, 1))
+ax.axis(&quot;off&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(Mt. Rainier in true color)</td>
+          </tr>
+          <tr data-search="sentinel-2 bands b02 b03 b04 b08 b11 wavelength">
+            <td class="fn">Sentinel-2 bands</td>
+            <td class="desc"><code>B02</code> blue (~490 nm), <code>B03</code> green (~560 nm), <code>B04</code> red (~665 nm), <code>B08</code> near-infrared (~840 nm), <code>B11</code> shortwave infrared (~1610 nm)</td>
+            <td class="ex"></td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Band Math & Areas -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Band Math &amp; Areas</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="normalized difference function band math index">
+            <td class="fn">(a - b) / (a + b)</td>
+            <td class="desc">A normalized difference, from −1 to 1. Cancels out overall brightness, so shaded and sunlit snow look alike</td>
+            <td class="ex">def normalized_difference(a, b):
+    return (a - b) / (a + b)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(an array from −1 to 1)</td>
+          </tr>
+          <tr data-search="ndsi snow ice green swir 0.4 mask">
+            <td class="fn">NDSI = (green − SWIR) / (green + SWIR)</td>
+            <td class="desc">Snow and ice: NDSI &gt; 0.4</td>
+            <td class="ex">ndsi = normalized_difference(green, swir)
+snow = ndsi &gt; 0.4</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(True where snow or ice)</td>
+          </tr>
+          <tr data-search="ndvi vegetation plants forest nir red">
+            <td class="fn">NDVI = (NIR − red) / (NIR + red)</td>
+            <td class="desc">Vegetation: dense plants ≈ 0.6–0.9, rock and soil ≈ 0.1–0.2, water and snow ≤ 0</td>
+            <td class="ex">ndvi = normalized_difference(nir, red)
+forest = ndvi &gt; 0.5</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(True where forest)</td>
+          </tr>
+          <tr data-search="diverging colormap rdbu rdylgn vmin -1 vmax 1 index">
+            <td class="fn">cmap=&quot;RdYlGn&quot;, vmin=-1, vmax=1</td>
+            <td class="desc">A diverging colormap for an index where 0 means something</td>
+            <td class="ex">ax.imshow(ndvi, cmap=&quot;RdYlGn&quot;, vmin=-1, vmax=1)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(green forest, red rock)</td>
+          </tr>
+          <tr data-search="mask area pixel area km2 sum res">
+            <td class="fn">np.sum(mask) * pixel_area / 1e6</td>
+            <td class="desc">Area of a mask in km². In UTM, <code>pixel_area = src.res[0] * src.res[1]</code> (m²)</td>
+            <td class="ex">pixel_area = src.res[0] * src.res[1]
+print(f&quot;{np.sum(snow) * pixel_area / 1e6:.1f} km²&quot;)</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">71.2 km²  (Rainier, Aug 30, 2022)</td>
+          </tr>
+          <tr data-search="classes map np.where three classes snow forest other">
+            <td class="fn">classes[mask] = number</td>
+            <td class="desc">Build a class map with mask assignment; the last assignment wins where masks overlap</td>
+            <td class="ex">classes = np.zeros(ndvi.shape)
+classes[ndvi &gt; 0.5] = 1
+classes[ndsi &gt; 0.4] = 2</td>
+            <td class="out" style="white-space:pre;overflow-x:auto;font-size:11px;max-width:300px">(0 = other, 1 = forest, 2 = snow and ice)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Common Raster Errors -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Common Raster &amp; Image Errors</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Error</th><th>Common cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr data-search="slope 89 degrees units cliff gradient degrees meters">
+            <td class="fn">(no error) every slope is ~89°</td>
+            <td class="desc">Elevation in meters, spacing in degrees</td>
+            <td class="ex">Check <code>src.crs</code>; convert the cell size to meters first</td>
+          </tr>
+          <tr data-search="clipping input data valid range imshow rgb">
+            <td class="fn">Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers)</td>
+            <td class="desc">Float colors outside 0–1</td>
+            <td class="ex"><code>ax.imshow(np.clip(rgb, 0, 1))</code></td>
+          </tr>
+          <tr data-search="band index 0 out of range read(0)">
+            <td class="fn">IndexError: band index 0 out of range</td>
+            <td class="desc">Bands start at 1 in rasterio</td>
+            <td class="ex"><code>src.read(1)</code></td>
+          </tr>
+          <tr data-search="cannot convert float nan to integer nodata uint16">
+            <td class="fn">ValueError: cannot convert float NaN to integer</td>
+            <td class="desc">Putting <code>np.nan</code> into an integer array</td>
+            <td class="ex"><code>src.read(1).astype(float)</code> first</td>
+          </tr>
+          <tr data-search="contour upside down flipped origin">
+            <td class="fn">(no error) contours are upside down</td>
+            <td class="desc"><code>contour</code> puts row 0 at the bottom; <code>imshow</code> puts it at the top</td>
+            <td class="ex">Add <code>origin="upper"</code> to <code>ax.contour</code></td>
+          </tr>
+          <tr data-search="contour levels number list 100 levels">
+            <td class="fn">(no error) a mess of contour lines</td>
+            <td class="desc"><code>levels=100</code> means "pick 100 levels"</td>
+            <td class="ex"><code>levels=[100]</code> for one line</td>
+          </tr>
+          <tr data-search="mean nan whole raster nodata nanmean">
+            <td class="fn">(no error) the mean is nan</td>
+            <td class="desc">The raster has nan cells (outside the image or nodata)</td>
+            <td class="ex"><code>np.nanmean()</code>, <code>np.nansum()</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /sheet-rasters -->
+
+  <!-- ══════════════════════════════════════
        SHEET: SCIPY
   ══════════════════════════════════════ -->
   <div class="sheet" id="sheet-scipy">

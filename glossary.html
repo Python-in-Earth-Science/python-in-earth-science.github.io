@@ -2514,6 +2514,172 @@
     <p class="term-def">Cuts two polygon layers along every line where they cross, then keeps the pieces you ask for: <strong>"difference"</strong> (A minus B), <strong>"intersection"</strong> (only the overlap), or <strong>"union"</strong> (everything). Set math for shapes.</p>
   </div>
 
+<!-- ── CATEGORY: Rasters & Images ── -->
+  <div class="category">
+    <span class="category-label">Rasters &amp; Images</span>
+    <div class="category-rule"></div>
+  </div>
+
+  <div class="term" data-term="raster gridded data grid cells vector vs raster">
+    <div class="term-header">
+      <span class="term-word">raster (gridded data)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Data stored as a value in every cell of a grid: elevation every 10 m, reflectance every 20 m, temperature every 4 km. In Python it's a <strong>2D NumPy array</strong> that also knows where it sits on Earth. Use a raster for things that vary everywhere; use <strong>vector</strong> data (points, lines, polygons) for things with edges.</p>
+  </div>
+
+  <div class="term" data-term="geotiff tif tiff raster file format">
+    <div class="term-header">
+      <span class="term-word">GeoTIFF (.tif)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">The most common raster file: an image file that also stores where it is (its CRS, its corner coordinates, and its cell size) and which value means "no data."</p>
+  </div>
+
+  <div class="term" data-term="dem digital elevation model elevation grid topography">
+    <div class="term-header">
+      <span class="term-word">DEM (digital elevation model)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">A raster where each cell holds an elevation. The Lecture 33 DEM of the lower Cedar River valley comes from the USGS 3D Elevation Program, with cells about 10 m across.</p>
+  </div>
+
+  <div class="term" data-term="cell size resolution res pixel size">
+    <div class="term-header">
+      <span class="term-word">cell size (resolution)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">How big each cell (or pixel) is on the ground, given by <strong>src.res</strong> as (width, height). It's in the CRS's units: meters in UTM, but <strong>degrees</strong> in a latitude/longitude CRS. A smaller cell size shows more detail and makes a bigger file.</p>
+  </div>
+
+  <div class="term" data-term="rasterio open read src band 1">
+    <div class="term-header">
+      <span class="term-word">rasterio</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">The package for reading rasters, imported with <strong>import rasterio</strong>. <strong>src = rasterio.open(path)</strong> opens a file; <strong>src.read(1)</strong> gives band 1 as a 2D NumPy array. Band numbers start at <strong>1</strong>, not 0.</p>
+  </div>
+
+  <div class="term" data-term="crs bounds nodata res shape metadata src attributes">
+    <div class="term-header">
+      <span class="term-word">raster metadata (.crs / .bounds / .res / .nodata)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Attributes of an open raster: <strong>src.crs</strong> (what the coordinates mean), <strong>src.bounds</strong> (left, bottom, right, top), <strong>src.res</strong> (cell size), <strong>src.shape</strong> (rows, columns), and <strong>src.nodata</strong> (the fill value for empty cells). Turn the fill value into <strong>np.nan</strong> before doing any math.</p>
+  </div>
+
+  <div class="term" data-term="src.index src.xy row column coordinates pixel location">
+    <div class="term-header">
+      <span class="term-word">src.index() / src.xy()</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Convert between map coordinates and array positions. <strong>src.index(x, y)</strong> gives the (row, column) of the cell at a location; <strong>src.xy(row, col)</strong> gives the coordinates of a cell's center.</p>
+  </div>
+
+  <div class="term" data-term="imshow extent real coordinates pixel numbers origin">
+    <div class="term-header">
+      <span class="term-word">imshow with extent=</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def"><strong>ax.imshow(grid)</strong> draws a 2D array as a picture, with row 0 at the top. On its own, the axes show row and column numbers. <strong>extent=[left, right, bottom, top]</strong> labels them with real coordinates instead, so other layers can be drawn on top.</p>
+  </div>
+
+  <div class="term" data-term="set_aspect stretch degrees latitude cos map squashed">
+    <div class="term-header">
+      <span class="term-word">ax.set_aspect() (map stretch)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Sets how many units tall one unit wide looks. A degree of longitude is shorter than a degree of latitude away from the equator, so a map in degrees looks squashed until you set <strong>ax.set_aspect(1 / np.cos(np.radians(mid_lat)))</strong>. A map in meters (UTM) doesn't need it.</p>
+  </div>
+
+  <div class="term" data-term="slope 2d gradient dem degrees arctan rise over run">
+    <div class="term-header">
+      <span class="term-word">slope from a DEM</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def"><strong>np.gradient(dem, dy, dx)</strong> gives two arrays: the change in elevation down the rows and across the columns. Combine them with <strong>np.sqrt(d_rows**2 + d_cols**2)</strong> (rise over run in the steepest direction), then <strong>np.degrees(np.arctan(...))</strong> turns it into an angle. The spacing must be in the <strong>same units</strong> as the elevation.</p>
+  </div>
+
+  <div class="term" data-term="aspect direction slope faces north south downhill">
+    <div class="term-header">
+      <span class="term-word">aspect</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">The compass direction a slope faces (its downhill direction), in degrees clockwise from north: 0° north, 90° east, 180° south, 270° west. North- and south-facing slopes get different amounts of sun, which shapes snow, soil, and plants.</p>
+  </div>
+
+  <div class="term" data-term="hillshade shaded relief sun azimuth altitude">
+    <div class="term-header">
+      <span class="term-word">hillshade</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">A picture of what a landscape would look like lit by a low sun, usually from the northwest (<strong>azimuth=315</strong>). It shows brightness, not a measurement, and it's the base layer under most topographic maps: draw it in gray, then the DEM on top with <strong>alpha=</strong>.</p>
+  </div>
+
+  <div class="term" data-term="relief inversion hills look like valleys light southeast illusion">
+    <div class="term-header">
+      <span class="term-word">relief inversion</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">An illusion where valleys look like ridges and ridges like valleys, which happens when a hillshade is lit from the bottom of the map (e.g. the southeast). Our eyes expect light from the upper left, which is why maps are lit from the northwest.</p>
+  </div>
+
+  <div class="term" data-term="contour lines contour levels ax.contour equal elevation legend_elements">
+    <div class="term-header">
+      <span class="term-word">contour lines (ax.contour)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Lines joining places with the same value, like the 100 m elevation line: <strong>ax.contour(dem, levels=[100, 200], extent=extent, origin="upper")</strong>. <strong>levels</strong> must be a list, even for one line; a plain number means "pick that many levels for me." A contour is the edge of a mask: the 100 m line outlines <strong>dem &lt; 100</strong>.</p>
+  </div>
+
+  <div class="term" data-term="band layer wavelength channel satellite image">
+    <div class="term-header">
+      <span class="term-word">band</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">One layer of a multi-layer raster, usually one range of wavelengths of light that a camera or satellite measured. Each band on its own is a grayscale 2D array. Sentinel-2 bands have names like <strong>B04</strong> (red) and <strong>B11</strong> (shortwave infrared).</p>
+  </div>
+
+  <div class="term" data-term="reflectance fraction sunlight reflected 10000 scale factor">
+    <div class="term-header">
+      <span class="term-word">reflectance</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">The fraction of incoming sunlight a surface reflects, from 0 (none) to 1 (all of it). To save space, Sentinel-2 files store reflectance × 10,000 as whole numbers, so divide by 10,000 after reading. Fresh snow can be slightly above 1.</p>
+  </div>
+
+  <div class="term" data-term="rgb true color image stack dstack rows cols 3 third axis">
+    <div class="term-header">
+      <span class="term-word">RGB image (rows, cols, 3)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">A color image is three grids stacked along a third axis: red, green, and blue. <strong>rgb = np.dstack([red, green, blue])</strong> makes shape <strong>(rows, cols, 3)</strong>; <strong>rgb[row, col]</strong> is one pixel's three colors, and <strong>rgb[:, :, 1]</strong> is the whole green band. Every phone photo is shaped like this.</p>
+  </div>
+
+  <div class="term" data-term="np.clip imshow rgb 0 to 1 brighten clipping">
+    <div class="term-header">
+      <span class="term-word">np.clip() (for showing images)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def"><strong>np.clip(x, 0, 1)</strong> turns anything below 0 into 0 and anything above 1 into 1. <strong>imshow</strong> expects float colors between 0 and 1, so <strong>ax.imshow(np.clip(rgb * 3, 0, 1))</strong> brightens a dark satellite image without errors.</p>
+  </div>
+
+  <div class="term" data-term="normalized difference index band math ratio (a - b) / (a + b)">
+    <div class="term-header">
+      <span class="term-word">normalized difference (band math)</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Combining bands pixel by pixel to bring out one kind of surface: <strong>(a − b) / (a + b)</strong>, which always falls between −1 and 1. Dividing by the sum cancels out how bright the pixel is overall, so a shaded snowfield and a sunlit one give nearly the same value. NDSI and NDVI are both normalized differences.</p>
+  </div>
+
+  <div class="term" data-term="pixel count area mask km2 pixel_area sum">
+    <div class="term-header">
+      <span class="term-word">mask → area</span>
+      <span class="term-tag">rasters</span>
+    </div>
+    <p class="term-def">Every pixel covers the same area, so the area of a mask is <strong>np.sum(mask) * pixel_area</strong>. In a UTM image, <strong>pixel_area = src.res[0] * src.res[1]</strong> in m²; divide by 1e6 for km². In a latitude/longitude raster, convert the cell size to meters first.</p>
+  </div>
+
 <!-- ── CATEGORY: Debugging ── -->
   <div class="category">
     <span class="category-label">Errors &amp; Debugging</span>
@@ -2663,6 +2829,31 @@
       <span class="term-tag">errors</span>
     </div>
     <p class="term-def"><strong>gpd.read_file()</strong> couldn't find the file. Paths are relative to the folder the <strong>notebook</strong> is in; check with <strong>!pwd</strong> and <strong>!ls</strong>, and build the path from there.</p>
+  </div>
+
+
+  <div class="term" data-term="slope 89 degrees units mismatch spacing degrees meters gradient silent">
+    <div class="term-header">
+      <span class="term-word">slopes that are all ~89° (units mismatch)</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def">A silent error: the DEM's elevations are in meters, but <strong>src.res</strong> is in degrees, so <strong>np.gradient</strong> divides meters by a tiny number and every slope looks like a cliff. Check <strong>src.crs</strong>, and convert the cell size to meters before taking a slope.</p>
+  </div>
+
+  <div class="term" data-term="clipping input data valid range imshow rgb warning 0 1 255">
+    <div class="term-header">
+      <span class="term-word">Clipping input data to the valid range for imshow with RGB data</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def">A warning from <strong>imshow</strong> when an RGB array has floats outside 0–1 (or integers outside 0–255). The picture still draws, but those pixels are cut off. Use <strong>np.clip(rgb, 0, 1)</strong> yourself so you know what happened.</p>
+  </div>
+
+  <div class="term" data-term="band index 0 out of range rasterio read(0) indexerror">
+    <div class="term-header">
+      <span class="term-word">IndexError: band index 0 out of range</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def"><strong>src.read(0)</strong> doesn't work: rasterio numbers bands from <strong>1</strong>, unlike Python lists and arrays. Use <strong>src.read(1)</strong>.</p>
   </div>
 
 <!-- ── CATEGORY: Math & Notation ── -->
@@ -3259,6 +3450,39 @@
       <span class="term-tag">earth science</span>
     </div>
     <p class="term-def">A map of the rock and sediment <strong>at the surface</strong>, divided into units by type and age. It says little about what's kilometers down, where most earthquakes happen.</p>
+  </div>
+
+
+  <div class="term" data-term="sentinel-2 satellite esa copernicus 13 bands 5 days">
+    <div class="term-header">
+      <span class="term-word">Sentinel-2</span>
+      <span class="term-tag">earth science</span>
+    </div>
+    <p class="term-def">A pair of European (Copernicus) satellites that photograph Earth's land about every 5 days in 13 bands, with pixels 10–60 m across. The imagery is free and goes back to 2015. Lecture 34 and Lab 13 use it for Mt. Rainier.</p>
+  </div>
+
+  <div class="term" data-term="near-infrared nir shortwave infrared swir invisible light wavelength">
+    <div class="term-header">
+      <span class="term-word">near-infrared (NIR) / shortwave infrared (SWIR)</span>
+      <span class="term-tag">earth science</span>
+    </div>
+    <p class="term-def">Wavelengths just longer than red light, invisible to our eyes (which see about 400–700 nm). Healthy plants reflect <strong>NIR</strong> (~840 nm) strongly; snow and ice absorb <strong>SWIR</strong> (~1610 nm), while clouds and rock reflect it. That's what makes them useful for telling surfaces apart.</p>
+  </div>
+
+  <div class="term" data-term="ndsi normalized difference snow index green swir 0.4">
+    <div class="term-header">
+      <span class="term-word">NDSI (Normalized Difference Snow Index)</span>
+      <span class="term-tag">earth science</span>
+    </div>
+    <p class="term-def"><strong>(green − SWIR) / (green + SWIR)</strong>. Snow and ice are bright in green but dark in SWIR, so they score high; <strong>NDSI &gt; 0.4</strong> is a common cutoff. It doesn't separate snow from clean glacier ice, and rock-covered ice looks like rock, so call the result "snow and ice."</p>
+  </div>
+
+  <div class="term" data-term="ndvi normalized difference vegetation index nir red plants forest">
+    <div class="term-header">
+      <span class="term-word">NDVI (Normalized Difference Vegetation Index)</span>
+      <span class="term-tag">earth science</span>
+    </div>
+    <p class="term-def"><strong>(NIR − red) / (NIR + red)</strong>. Plants absorb red light for photosynthesis and reflect near-infrared, so dense, healthy vegetation scores about 0.6–0.9, bare rock and soil are near 0.1–0.2, and water and snow are near or below 0.</p>
   </div>
 
 </main>
