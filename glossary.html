@@ -303,7 +303,7 @@
       <span class="term-word">Push</span>
       <span class="term-tag">version control</span>
     </div>
-    <p class="term-def">Sending your commits from ExploreHub up to GitHub, with <strong>git push</strong>. Until you push, your commits exist only on ExploreHub. For Classroom50 assignments, every push is a submission.</p>
+    <p class="term-def">Sending your commits from your computer (ExploreHub or your laptop) up to GitHub, with <strong>git push</strong>. Until you push, your commits exist only on that computer. For Classroom50 assignments, every push is a submission. If someone else pushed first, your push is <strong>rejected</strong> until you pull.</p>
   </div>
 
   <div class="term" data-term="commit">
@@ -445,7 +445,7 @@
       <span class="term-word">branch / main</span>
       <span class="term-tag">git &amp; terminal</span>
     </div>
-    <p class="term-def">A <strong>branch</strong> is a line of history in a repo. Every repo starts with one, named <strong>main</strong>, which is the branch Classroom50 checks. <strong>git status</strong> tells you which branch you're on.</p>
+    <p class="term-def">A <strong>branch</strong> is a line of history in a repo. Every repo starts with one, named <strong>main</strong>, which is the branch Classroom50 checks. Other branches are side tracks: commits on a branch don't change main until they're merged, usually through a <strong>pull request</strong>. <strong>git status</strong> tells you which branch you're on.</p>
   </div>
 
   <div class="term" data-term="merge conflict combine">
@@ -453,7 +453,7 @@
       <span class="term-word">merge / merge conflict</span>
       <span class="term-tag">git &amp; terminal</span>
     </div>
-    <p class="term-def">A <strong>merge</strong> combines two lines of work, for example when a pull brings in commits while you have new ones too. A <strong>merge conflict</strong> happens when the same lines were changed in both places, so git can't combine them on its own and asks you to choose.</p>
+    <p class="term-def">A <strong>merge</strong> combines two lines of work, for example when a pull brings in commits while you have new ones too. A <strong>merge conflict</strong> happens when the same lines were changed in both places, so git can't combine them on its own. It writes both versions into the file between <strong>conflict markers</strong> and asks you to choose. To fix it: edit the file so it says what it should (in Code Review, keep both answers), delete the three marker lines, save, then <strong>git add</strong>, <strong>git commit -m</strong> and <strong>git push</strong>.</p>
   </div>
 
   <div class="term" data-term="pull request pr feedback">
@@ -461,7 +461,7 @@
       <span class="term-word">pull request (PR)</span>
       <span class="term-tag">git &amp; terminal</span>
     </div>
-    <p class="term-def">A request to merge changes from one branch or fork into another, so they can be reviewed first. It's a later lesson, but you'll already see one in each assignment repo: the <strong>Feedback</strong> pull request that Classroom50 opens for your instructor.</p>
+    <p class="term-def">A request to merge the commits on one branch into another (usually <strong>main</strong>), so someone can review them first. The reviewer reads the changes and leaves comments, the author can add more commits, and then the PR is merged on GitHub. It's how code review happens on real projects. You've seen one since Lab 05: the <strong>Feedback</strong> pull request Classroom50 opens in each assignment repo, with your instructor as the reviewer.</p>
   </div>
 
   <div class="term" data-term="ssh key public private keygen authentication">
@@ -469,7 +469,7 @@
       <span class="term-word">SSH key (public / private)</span>
       <span class="term-tag">git &amp; terminal</span>
     </div>
-    <p class="term-def">A matched pair of files that lets ExploreHub prove to GitHub that it's you, without a password. You give GitHub the <strong>public</strong> key (the file ending in <strong>.pub</strong>) and never share the <strong>private</strong> one. Made with <strong>ssh-keygen</strong>; tested with <strong>ssh -T git@github.com</strong>.</p>
+    <p class="term-def">A matched pair of files that lets a computer prove to GitHub that it's you, without a password. You give GitHub the <strong>public</strong> key (the file ending in <strong>.pub</strong>) and never share the <strong>private</strong> one. Each computer needs its own key: you made one on ExploreHub in Lab 05 and another on your laptop on Dec 7. Made with <strong>ssh-keygen</strong>; tested with <strong>ssh -T git@github.com</strong>.</p>
   </div>
 
   <div class="term" data-term="git config settings name email global">
@@ -477,7 +477,7 @@
       <span class="term-word">git config</span>
       <span class="term-tag">git &amp; terminal</span>
     </div>
-    <p class="term-def">The command for git settings, such as your name and email: <strong>git config --global user.name "Your Name"</strong>. <strong>--global</strong> applies the setting to every repo on ExploreHub; <strong>git config --global --list</strong> shows them all.</p>
+    <p class="term-def">The command for git settings, such as your name and email: <strong>git config --global user.name "Your Name"</strong>. <strong>--global</strong> applies the setting to every repo on that computer, so you set it once on ExploreHub and once on your laptop. <strong>git config --global --list</strong> shows them all.</p>
   </div>
 
   <div class="term" data-term="nano editor text">
@@ -544,6 +544,63 @@
     <p class="term-def">Terminal tools for looking at a file before reading it: <strong>cat -n</strong> prints it with line numbers, <strong>file -i</strong> reports its encoding, and <strong>grep "text" file</strong> prints only the lines containing some text.</p>
   </div>
 
+
+  <div class="term" data-term="rejected push fetch first behind">
+    <div class="term-header">
+      <span class="term-word">rejected push (fetch first)</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">What GitHub says when it has commits your computer doesn't, usually because a teammate pushed first: <strong>! [rejected] ... (fetch first)</strong>. Nothing is broken. Pull, then push again.</p>
+  </div>
+
+  <div class="term" data-term="shared repo workflow pull fix add commit push order">
+    <div class="term-header">
+      <span class="term-word">shared-repo workflow</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">The order that keeps everyone in sync when several people push to one repo: <strong>git pull</strong> → open the file and fix any conflict → save → <strong>git add</strong> → <strong>git commit -m</strong> → <strong>git push</strong>. If git opens a text editor for a merge message after the pull, just save and close it (in nano: Ctrl+O, Enter, Ctrl+X).</p>
+  </div>
+
+  <div class="term" data-term="merge commit merge branch main two histories">
+    <div class="term-header">
+      <span class="term-word">merge commit</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">A commit that joins two lines of history, made when you pull while you have commits GitHub doesn't. It shows up in <strong>git log</strong> as <strong>Merge branch 'main' of github.com:...</strong>. If you changed different files than your teammates, git makes it on its own (it may open a text editor for the message: save and close it).</p>
+  </div>
+
+  <div class="term" data-term="conflict markers head <<<<<<< ======= >>>>>>> merge conflict">
+    <div class="term-header">
+      <span class="term-word">conflict markers</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">The three lines git writes into a file during a merge conflict. Under <strong>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</strong> is your version, between <strong>=======</strong> and <strong>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</strong> is the version that came from GitHub. Git adds them; you delete them (only those three lines) once the file says what it should.</p>
+  </div>
+
+  <div class="term" data-term="head current commit where you are">
+    <div class="term-header">
+      <span class="term-word">HEAD</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">Git's name for where you are right now: the latest commit on the branch you're on. In a merge conflict, the part right under <strong>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</strong> is what was already in your copy.</p>
+  </div>
+
+  <div class="term" data-term="git log oneline graph history merge">
+    <div class="term-header">
+      <span class="term-word">git log --oneline --graph</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">Shows the commit history one line per commit, with lines drawn on the left so you can see where two histories split and joined at a merge commit. Press <strong>q</strong> to quit if it fills the screen.</p>
+  </div>
+
+  <div class="term" data-term="collaborator shared repo review repo team push access">
+    <div class="term-header">
+      <span class="term-word">collaborator / shared repo</span>
+      <span class="term-tag">git &amp; terminal</span>
+    </div>
+    <p class="term-def">A <strong>shared repo</strong> is one repository that several people push to, like the Code Review repos. A <strong>collaborator</strong> is someone the owner has given permission to push to it (you accept an invitation email). Everyone has their own clone, but only one copy lives on GitHub, so you'll often need to pull before you can push.</p>
+  </div>
+
 <!-- ── CATEGORY: Computing Environment ── -->
   <div class="category">
     <span class="category-label">Computing Environment</span>
@@ -587,7 +644,7 @@
       <span class="term-word">Kernel</span>
       <span class="term-tag">environment</span>
     </div>
-    <p class="term-def">The engine running behind the scenes that reads your code and actually executes it — when you click "run," the kernel is what does the work. <strong>Always select CSDMS</strong> when opening a notebook in this class, unless told otherwise.</p>
+    <p class="term-def">The engine running behind the scenes that reads your code and actually executes it — when you click "run," the kernel is what does the work. On ExploreHub, select <strong>CSDMS</strong> when opening a notebook, unless told otherwise. On your laptop, pick <strong>Python 3</strong> (it's the ees3350 environment you launched JupyterLab from).</p>
   </div>
   
   <div class="term" data-term="interpreter">
@@ -612,7 +669,64 @@
       <span class="term-word">%pip install</span>
       <span class="term-tag">environment</span>
     </div>
-    <p class="term-def">Installs a package into the environment your notebook is using, from a notebook cell: <strong>%pip install geopandas rasterio</strong>. The <strong>%</strong> makes sure it goes to the same Python your notebook runs. If you'd already imported an older version, restart the kernel afterward.</p>
+    <p class="term-def">Installs a package into the environment your notebook is using, from a notebook cell: <strong>%pip install geopandas rasterio</strong>. The <strong>%</strong> makes sure it goes to the same Python your notebook runs. If you'd already imported an older version, restart the kernel afterward. On your laptop, launch JupyterLab from the <strong>(ees3350)</strong> environment first, so the package lands there.</p>
+  </div>
+
+
+  <div class="term" data-term="local cloud laptop explorehub own computer">
+    <div class="term-header">
+      <span class="term-word">local vs. cloud</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def"><strong>Cloud</strong> means your code runs on someone else's server, reached through a browser, like ExploreHub. <strong>Local</strong> means it runs on your own laptop. Your files, packages, SSH key and git settings are separate in each place.</p>
+  </div>
+
+  <div class="term" data-term="anaconda distribution install python laptop">
+    <div class="term-header">
+      <span class="term-word">Anaconda</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">A free installer that puts Python, <strong>conda</strong> and a set of common packages on your own computer. We used it on Dec 7 to run Python and JupyterLab on our laptops.</p>
+  </div>
+
+  <div class="term" data-term="anaconda prompt terminal command line windows mac">
+    <div class="term-header">
+      <span class="term-word">Anaconda Prompt / Terminal</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">Where you type conda and git commands on your laptop: <strong>Anaconda Prompt</strong> on Windows (from the Start menu, not PowerShell or Command Prompt) and <strong>Terminal</strong> on a Mac. Windows uses some different commands from ExploreHub's terminal, e.g. <strong>dir</strong> instead of <strong>ls</strong> and <strong>type</strong> instead of <strong>cat</strong>.</p>
+  </div>
+
+  <div class="term" data-term="conda package manager create activate install">
+    <div class="term-header">
+      <span class="term-word">conda</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">The package and environment manager that comes with Anaconda. You use it from Anaconda Prompt or Terminal: <strong>conda create</strong> makes an environment, <strong>conda activate</strong> switches into one, and <strong>conda env list</strong> shows the ones you have.</p>
+  </div>
+
+  <div class="term" data-term="conda environment ees3350 base activate separate python">
+    <div class="term-header">
+      <span class="term-word">conda environment</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">A separate, named copy of Python with its own packages, so an install for one project can't break another. Ours is <strong>ees3350</strong>. The one you start in is called <strong>base</strong>. The name in parentheses at the start of your prompt, like <strong>(ees3350)</strong>, tells you which one is active. Switch with <strong>conda activate ees3350</strong>.</p>
+  </div>
+
+  <div class="term" data-term="conda-forge channel -c">
+    <div class="term-header">
+      <span class="term-word">conda-forge</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">A community-run collection (a <strong>channel</strong>) of conda packages. <strong>-c conda-forge</strong> tells conda to download from it; packages like geopandas and rasterio install more cleanly from there.</p>
+  </div>
+
+  <div class="term" data-term="jupyter lab launch local laptop browser">
+    <div class="term-header">
+      <span class="term-word">jupyter lab (from the terminal)</span>
+      <span class="term-tag">environment</span>
+    </div>
+    <p class="term-def">The command that starts JupyterLab on your laptop and opens it in a browser tab. Its file browser starts in the folder you ran it from, so <strong>cd</strong> to your course folder first. Leave the Prompt/Terminal window open: closing it (or <strong>Ctrl+C</strong>) shuts JupyterLab down.</p>
   </div>
 
 <!-- ── CATEGORY: Notebooks & Files ── -->
@@ -766,6 +880,63 @@
     <p class="term-def">A short plain-text note that travels with data or code, written so a stranger can use it without asking you: what it is, how it's organized, what's tricky about it, and how to cite it. GitHub shows a repository's <strong>README.md</strong> on its front page.</p>
   </div>
 
+
+  <div class="term" data-term="script py file python file plain text">
+    <div class="term-header">
+      <span class="term-word">script (.py file)</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">A plain-text file of Python code, with no cells and no outputs. Run it from a terminal with <strong>python hello.py</strong>, or from a notebook with <strong>!python hello.py</strong>. It only shows what you <strong>print</strong>.</p>
+  </div>
+
+  <div class="term" data-term="package init folder of modules import">
+    <div class="term-header">
+      <span class="term-word">package / __init__.py</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">A <strong>package</strong> is a folder of modules you can import as one thing. The file <strong>__init__.py</strong> inside it marks the folder as a package and runs when you import it, so it often imports the most-used functions for you.</p>
+  </div>
+
+  <div class="term" data-term="name main script module both">
+    <div class="term-header">
+      <span class="term-word">if __name__ == "__main__":</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">A line that lets one .py file work as both a script and a module. Code under it runs when you run the file with <strong>python file.py</strong>, but not when another file imports it. <strong>__name__</strong> is <strong>"__main__"</strong> only for the file you ran directly.</p>
+  </div>
+
+  <div class="term" data-term="driver script driver.py run model settings">
+    <div class="term-header">
+      <span class="term-word">driver script</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">A short script whose job is to set the inputs and run code that lives elsewhere, in modules or a package. Research models are often split this way (like <strong>driver.py</strong> in the long-brake model), so you change settings in one place without touching the model itself.</p>
+  </div>
+
+  <div class="term" data-term="hidden state out of order deleted cell variable">
+    <div class="term-header">
+      <span class="term-word">hidden state</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">Variables that still exist in the kernel even though the cell that made them was changed, deleted or run out of order. A notebook with hidden state seems to work for you but fails for anyone who runs it from the top.</p>
+  </div>
+
+  <div class="term" data-term="restart run all kernel reproducible top to bottom">
+    <div class="term-header">
+      <span class="term-word">Restart &amp; Run All</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">Kernel → Restart Kernel and Run All Cells: clears every variable, then runs the notebook from top to bottom. If it finishes without errors, your notebook will also run for someone else. Do it before you submit.</p>
+  </div>
+
+  <div class="term" data-term="autoreload reload module edited py restart">
+    <div class="term-header">
+      <span class="term-word">autoreload</span>
+      <span class="term-tag">files</span>
+    </div>
+    <p class="term-def">A notebook add-on that re-imports your .py modules every time you run a cell, so edits show up without restarting the kernel: run <strong>%load_ext autoreload</strong> and <strong>%autoreload 2</strong> at the top of the notebook.</p>
+  </div>
+
 <!-- ── CATEGORY: Course Tools ── -->
   <div class="category">
     <span class="category-label">Course Tools</span>
@@ -792,7 +963,7 @@
       <span class="term-word">module</span>
       <span class="term-tag">python basics</span>
     </div>
-    <p class="term-def">A file containing Python code that can be imported and used in other Python files. A collection of related functions and tools you import before using (e.g. os, pathlib)</p>
+    <p class="term-def">A file containing Python code that can be imported and used in other Python files. It can be someone else's collection of tools (e.g. <strong>os</strong>, <strong>pathlib</strong>) or a <strong>.py</strong> file you wrote yourself, like <strong>rainier_tools.py</strong>: <strong>import rainier_tools as rt</strong>, then <strong>rt.read_band(...)</strong>.</p>
   </div>
 
   <div class="term" data-term="function">
@@ -1038,7 +1209,7 @@
       <span class="term-word">module</span>
       <span class="term-tag">functions</span>
     </div>
-    <p class="term-def">A file containing Python code that can be imported and used in other Python files. A collection of related functions and tools you import before using (e.g. os, pathlib)</p>
+    <p class="term-def">A file containing Python code that can be imported and used in other Python files. It can be someone else's collection of tools (e.g. <strong>os</strong>, <strong>pathlib</strong>) or a <strong>.py</strong> file you wrote yourself, like <strong>rainier_tools.py</strong>: <strong>import rainier_tools as rt</strong>, then <strong>rt.read_band(...)</strong>.</p>
   </div>
 
   <div class="term" data-term="dot notation-fn">
@@ -2854,6 +3025,39 @@
       <span class="term-tag">errors</span>
     </div>
     <p class="term-def"><strong>src.read(0)</strong> doesn't work: rasterio numbers bands from <strong>1</strong>, unlike Python lists and arrays. Use <strong>src.read(1)</strong>.</p>
+  </div>
+
+
+  <div class="term" data-term="modulenotfounderror no module named import">
+    <div class="term-header">
+      <span class="term-word">ModuleNotFoundError</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def"><strong>No module named 'rainier_tools'</strong>: Python can't find the module you asked for. For your own .py file, the notebook is in a different folder from it. For a package, it isn't installed in this environment (on your laptop, check that JupyterLab was launched from <strong>(ees3350)</strong>).</p>
+  </div>
+
+  <div class="term" data-term="edited module no change restart kernel reload">
+    <div class="term-header">
+      <span class="term-word">edited my .py, but nothing changed</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def">Python imports a module once per kernel and keeps that copy, so later edits to the .py file are ignored. Restart the kernel and import again (or use <strong>autoreload</strong>).</p>
+  </div>
+
+  <div class="term" data-term="conda not recognized command not found powershell">
+    <div class="term-header">
+      <span class="term-word">'conda' is not recognized / conda: command not found</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def">The window you're typing in doesn't know about Anaconda. On Windows, open <strong>Anaconda Prompt</strong> instead of PowerShell or Command Prompt. On a Mac, quit Terminal completely and reopen it.</p>
+  </div>
+
+  <div class="term" data-term="still merging conflicts fixed git status">
+    <div class="term-header">
+      <span class="term-word">All conflicts fixed but you are still merging</span>
+      <span class="term-tag">errors</span>
+    </div>
+    <p class="term-def">What <strong>git status</strong> says when you fixed a conflict and saved the file but didn't finish the merge. Run <strong>git add</strong> on the file, then <strong>git commit -m</strong>.</p>
   </div>
 
 <!-- ── CATEGORY: Math & Notation ── -->

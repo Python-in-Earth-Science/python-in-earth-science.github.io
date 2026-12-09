@@ -376,6 +376,7 @@
     <button class="tab-btn" onclick="switchTab('geopandas', this)">GeoPandas</button>
     <button class="tab-btn" onclick="switchTab('git', this)">Git</button>
     <button class="tab-btn" onclick="switchTab('collections', this)">Lists &amp; Dicts</button>
+    <button class="tab-btn" onclick="switchTab('local-setup', this)">Local Setup</button>
     <button class="tab-btn" onclick="switchTab('loops', this)">Loops</button>
     <button class="tab-btn" onclick="switchTab('markdown', this)">Markdown</button>
     <button class="tab-btn" onclick="switchTab('math', this)">Math</button>
@@ -387,6 +388,7 @@
     <button class="tab-btn active" onclick="switchTab('basics', this)">Python Basics</button>
     <button class="tab-btn" onclick="switchTab('rasters', this)">Rasters &amp; Images</button>
     <button class="tab-btn" onclick="switchTab('scipy', this)">SciPy</button>
+    <button class="tab-btn" onclick="switchTab('scripts', this)">Scripts &amp; Modules</button>
     <button class="tab-btn" onclick="switchTab('terminal', this)">Terminal</button>
   </div>
 </div>
@@ -633,7 +635,7 @@
     <!-- Using Other People's Modules -->
     <div class="section">
       <div class="section-header">
-        <span class="section-label">Using Other People's Modules</span>
+        <span class="section-label">Using Other People's Modules (your own: see Scripts &amp; Modules)</span>
         <div class="section-rule"></div>
       </div>
       <table class="cheat-table">
@@ -1098,7 +1100,7 @@ joined[[&quot;short_name&quot;, &quot;zone&quot;]]</td>
   <div class="sheet" id="sheet-git">
     <div class="sheet-intro">
       <div class="sheet-title">Git</div>
-      <p class="sheet-desc">Everything you type into the ExploreHub terminal (File → New → Terminal) to get course materials and submit assignments through Classroom50. Replace <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">Smith</code> and <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">adasmith</code> with your own last name and GitHub username.</p>
+      <p class="sheet-desc">Everything you type into a terminal to get course materials, submit assignments through Classroom50, and work in a shared repo. The commands are the same in the ExploreHub terminal (File → New → Terminal) and on your laptop (see the <strong>Local Setup</strong> tab for where to type them). Replace <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">Smith</code> and <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">adasmith</code> with your own last name and GitHub username.</p>
     </div>
 
     <div class="section gs-section">
@@ -1147,7 +1149,7 @@ git push                              # 8. send it to GitHub (= submit)</pre>
         <span class="section-label">One-Time Setup</span>
         <div class="section-rule"></div>
       </div>
-      <p class="gs-when">Do this once. Your ExploreHub account keeps these settings.</p>
+      <p class="gs-when">Do this once per computer. Your ExploreHub account keeps these settings. Your laptop needs its own name, email and SSH key: you set those up on Dec 7 (steps are on the <strong>Local Setup</strong> tab).</p>
 <div class="gs-step"><h4><span class="gs-n">1</span>Tell git who you are</h4><p>Use the email on your GitHub account.</p><pre class="gs-pre">git config --global user.name &quot;Your Name&quot;
 git config --global user.email you@vanderbilt.edu</pre></div>
 <div class="gs-step"><h4><span class="gs-n">2</span>Set friendly defaults</h4><pre class="gs-pre">git config --global pull.rebase false        # pull = merge (avoids a confusing error)
@@ -1190,6 +1192,34 @@ cd ees-3350-5350-lab-05-adasmith</pre><p class="gs-note">If your repo has no fil
 <div class="gs-step"><h4><span class="gs-n">7</span>Push: this is your submission</h4><pre class="gs-pre">git push</pre></div>
 <div class="gs-step"><h4><span class="gs-n">8</span>Check that it arrived</h4><p>Refresh your repo on GitHub. Click the <strong>Commits</strong> link (clock icon) above your files to see every commit. If the assignment is autograded, results appear under <strong>Releases</strong>.</p></div>
 <div class="gs-box gs-tip"><strong>Push as often as you like.</strong> Every push is a new submission, and the last one before the deadline counts. Old commits never disappear.</div>
+    </div>
+
+    <div class="section gs-section">
+      <div class="section-header">
+        <span class="section-label">Working Together in a Shared Repo</span>
+        <div class="section-rule"></div>
+      </div>
+      <p class="gs-p">When several people push to one repo (like the Code Review repos), GitHub often has commits you don't. Use the same order every time:</p>
+<pre class="gs-pre">git pull                      # get everyone else's commits first
+                              # if it says CONFLICT: open the file, fix it, save
+git add feedback/smith.md     # stage the file by name
+git commit -m "Add my review of Smith's draft"
+git push
+git status                    # up to date with 'origin/main'? You're done.</pre>
+      <p class="gs-p">If you changed different files than your teammates, the pull just works. Git may open a text editor for a merge message: save and close it (nano: <strong>Ctrl+X</strong>; Vim: <strong>Esc</strong>, type <code class="gs-c">:wq</code>, <strong>Enter</strong>).</p>
+      <p class="gs-p">If you both changed the same lines, the pull stops with <code class="gs-c">CONFLICT (content): Merge conflict in ...</code> and git writes both versions into the file:</p>
+<pre class="gs-pre">## 1. Favorite rock or mineral?
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+**Ada:** granite                 &lt;- yours
+=======
+**Maria:** basalt                &lt;- came from GitHub
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; 4f2a9c1...</pre>
+      <p class="gs-p">Edit it so the file says what it should, then delete the three marker lines and save:</p>
+<pre class="gs-pre">## 1. Favorite rock or mineral?
+**Ada:** granite
+**Maria:** basalt</pre>
+      <div class="gs-box gs-tip"><strong>Keep everyone's work.</strong> Delete only the three marker lines, not your teammate's answer. A rejected push or a conflict means "you're behind," not "you broke something."</div>
+      <p class="gs-p"><strong>Branches and pull requests.</strong> On bigger projects, people avoid stepping on each other by committing on a <strong>branch</strong> (a side track that doesn't change <code class="gs-c">main</code>), then opening a <strong>pull request</strong> on GitHub so a teammate can review the changes before they're merged into <code class="gs-c">main</code>. The Feedback pull request in your Classroom50 repos is the same tool, with Dr. Morey as the reviewer.</p>
     </div>
 
     <div class="section">
@@ -1238,7 +1268,7 @@ cd ees-3350-5350-lab-05-adasmith</pre><p class="gs-note">If your repo has no fil
           </tr>
           <tr data-search="pull request feedback classroom50">
             <td class="fn">Pull requests → Feedback</td>
-            <td class="desc">Classroom50&#x27;s feedback channel for your instructor</td>
+            <td class="desc">Classroom50&#x27;s feedback channel for your instructor: a pull request, with Dr. Morey as the reviewer</td>
             <td class="desc">Pull requests tab</td>
             <td class="out">It&#x27;s normal; don&#x27;t merge or close it</td>
           </tr>
@@ -1355,9 +1385,18 @@ git pull</td>
           </tr>
           <tr data-search="git conflict merge">
             <td class="fn">CONFLICT (content): Merge conflict in ...</td>
-            <td class="desc">Stop, and ask for help</td>
-            <td class="desc">The same lines were changed in two places</td>
-            <td class="out">(ask before typing more)</td>
+            <td class="desc">Open the file, keep what should stay, delete the three marker lines (&lt;&lt;&lt;&lt;&lt;&lt;&lt;, =======, &gt;&gt;&gt;&gt;&gt;&gt;&gt;), save. Then add, commit, push. See "Working Together" above</td>
+            <td class="desc">You and a teammate changed the same lines, so git can&#x27;t choose for you</td>
+            <td class="out">git add feedback/smith.md
+git commit -m &quot;Merge review comments&quot;
+git push</td>
+          </tr>
+          <tr data-search="git still merging conflicts fixed status">
+            <td class="fn">All conflicts fixed but you are still merging</td>
+            <td class="desc">Finish the merge: stage the file and commit</td>
+            <td class="desc">You fixed and saved the file but didn&#x27;t commit yet</td>
+            <td class="out">git add feedback/smith.md
+git commit -m &quot;Merge review comments&quot;</td>
           </tr>
           <tr data-search="git editor nano vim merge message stuck">
             <td class="fn">A text editor fills the terminal</td>
@@ -1425,6 +1464,17 @@ Untracked files:
             <td class="out">3f2a1c9 Finish Exercise 2
 a1b2c3d Add lab05 notebook</td>
           </tr>
+          <tr data-search="git log graph history merge commit">
+            <td class="fn">git log --oneline --graph</td>
+            <td class="desc">History with lines showing where work split and joined (q to quit)</td>
+            <td class="ex">git log --oneline --graph</td>
+            <td class="out">*   9c1e2ab Merge branch &#x27;main&#x27; of github.com:...
+|\
+| * 4f2a9c1 Answer Q1
+* | 7d3b8e0 Answer Q1
+|/
+* 1a2b3c4 Initial commit</td>
+          </tr>
           <tr data-search="git diff changes compare">
             <td class="fn">git diff</td>
             <td class="desc">Changes you haven&#x27;t staged</td>
@@ -1475,7 +1525,7 @@ user.email=…</td>
       <ul class="gs-habits">
         <li><strong>Run <code class="gs-c">git status</code> before and after every command.</strong> It tells you where you are, what changed, and whether you're in sync with GitHub.</li>
         <li><strong>Save, add, commit, push, in that order.</strong> Skipping save is the most common reason a "submitted" notebook arrives empty.</li>
-        <li><strong>Pull before you start working</strong> in any repo that might have changed on GitHub.</li>
+        <li><strong>Pull before you start working</strong> in any repo that might have changed on GitHub, and again right before you push in a shared repo.</li>
         <li><strong>Check <code class="gs-c">pwd</code> before git commands.</strong> Git acts on whichever repo you're standing in.</li>
         <li><strong>Code goes in git; big data doesn't.</strong> Keep large files (anything over about 50 MB) out of your repos.</li>
       </ul>
@@ -1756,6 +1806,219 @@ Mars 6.42e+23</td>
     </div>
 
   </div><!-- /sheet-collections -->
+
+    <!-- ══════════════════════════════════════
+       SHEET: LOCAL SETUP
+  ══════════════════════════════════════ -->
+  <div class="sheet" id="sheet-local-setup">
+    <div class="sheet-intro">
+      <div class="sheet-title">Local Setup</div>
+      <p class="sheet-desc">Running Python and JupyterLab on your own laptop with <strong>Anaconda</strong>. Type these in <strong>Anaconda Prompt</strong> (Windows, from the Start menu) or <strong>Terminal</strong> (Mac). Our course environment is called <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">ees3350</code>.</p>
+    </div>
+
+    <!-- Every Time You Start -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Every Time You Start</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="conda activate environment ees3350 start">
+            <td class="fn">conda activate ees3350</td>
+            <td class="desc">Switch into the course environment. Check that the prompt starts with <strong>(ees3350)</strong></td>
+            <td class="ex">conda activate ees3350</td>
+            <td class="out">(ees3350) C:\Users\ada&gt;</td>
+          </tr>
+          <tr data-search="cd course folder EES3350 windows mac">
+            <td class="fn">cd to your course folder</td>
+            <td class="desc">Go to the folder you want JupyterLab to open in</td>
+            <td class="ex">cd %USERPROFILE%\EES3350   (Windows)
+cd ~/EES3350              (Mac)</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="jupyter lab launch start local browser">
+            <td class="fn">jupyter lab</td>
+            <td class="desc">Start JupyterLab; it opens in a browser tab. Leave this window open: it <em>is</em> JupyterLab</td>
+            <td class="ex">jupyter lab</td>
+            <td class="out">...Jupyter Server is running at:
+http://localhost:8888/lab</td>
+          </tr>
+          <tr data-search="stop jupyter lab ctrl c shut down">
+            <td class="fn">Ctrl+C</td>
+            <td class="desc">In the Prompt/Terminal window: shut JupyterLab down (then close the browser tab)</td>
+            <td class="ex">Ctrl+C</td>
+            <td class="out">Shutting down...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Environments &amp; Packages -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Environments &amp; Packages</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="conda env list environments which">
+            <td class="fn">conda env list</td>
+            <td class="desc">List your environments; * marks the active one</td>
+            <td class="ex">conda env list</td>
+            <td class="out">base                    C:\Users\ada\anaconda3
+ees3350              *  C:\Users\ada\anaconda3\envs\ees3350</td>
+          </tr>
+          <tr data-search="base environment prompt parentheses">
+            <td class="fn">(base) vs. (ees3350)</td>
+            <td class="desc">The name in parentheses is the active environment. <strong>base</strong> is the one you start in; class packages are in <strong>ees3350</strong></td>
+            <td class="ex">(base) → conda activate ees3350</td>
+            <td class="out">(ees3350) ...</td>
+          </tr>
+          <tr data-search="conda deactivate leave environment">
+            <td class="fn">conda deactivate</td>
+            <td class="desc">Leave the current environment</td>
+            <td class="ex">conda deactivate</td>
+            <td class="out">(base) ...</td>
+          </tr>
+          <tr data-search="pip install new package notebook laptop">
+            <td class="fn">%pip install package</td>
+            <td class="desc">Install a new package later, from a notebook cell, just like on ExploreHub. Launch JupyterLab from <strong>(ees3350)</strong> first so it lands there</td>
+            <td class="ex">%pip install cmocean</td>
+            <td class="out">Successfully installed cmocean-...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- One-Time Setup (Done Dec 7) -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">One-Time Setup (Done Dec 7)</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="conda create environment ees3350 conda-forge">
+            <td class="fn">conda create -n name ...</td>
+            <td class="desc">Make a new environment with the packages you list. Type <strong>y</strong> at <code>Proceed ([y]/n)?</code></td>
+            <td class="ex">conda create -n ees3350 -c conda-forge --override-channels python=3.12 numpy pandas matplotlib scipy geopandas rasterio xarray netcdf4 jupyterlab git</td>
+            <td class="out">done
+# To activate this environment, use
+#     $ conda activate ees3350</td>
+          </tr>
+          <tr data-search="ssh-keygen ssh key laptop">
+            <td class="fn">ssh-keygen -t ed25519 -C "email"</td>
+            <td class="desc">Make an SSH key for this laptop (Enter three times)</td>
+            <td class="ex">ssh-keygen -t ed25519 -C &quot;you@vanderbilt.edu&quot;</td>
+            <td class="out">Your public key has been saved in ...id_ed25519.pub</td>
+          </tr>
+          <tr data-search="show public key type cat windows mac">
+            <td class="fn">show your public key</td>
+            <td class="desc">Print the key to paste into GitHub (Settings → SSH and GPG keys → New SSH key)</td>
+            <td class="ex">type %USERPROFILE%\.ssh\id_ed25519.pub   (Windows)
+cat ~/.ssh/id_ed25519.pub                  (Mac)</td>
+            <td class="out">ssh-ed25519 AAAAC3Nza... you@vanderbilt.edu</td>
+          </tr>
+          <tr data-search="ssh test github connection yes">
+            <td class="fn">ssh -T git@github.com</td>
+            <td class="desc">Test the key. Type the whole word <strong>yes</strong> the first time</td>
+            <td class="ex">ssh -T git@github.com</td>
+            <td class="out">Hi adasmith! You&#x27;ve successfully authenticated, but GitHub does not provide shell access.</td>
+          </tr>
+          <tr data-search="git config name email laptop pull rebase">
+            <td class="fn">git config --global ...</td>
+            <td class="desc">Tell git on this laptop who you are (run inside <strong>(ees3350)</strong>, where git lives)</td>
+            <td class="ex">git config --global user.name &quot;Ada Smith&quot;
+git config --global user.email you@vanderbilt.edu
+git config --global pull.rebase false</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="git clone laptop repo">
+            <td class="fn">git clone git@github.com:...</td>
+            <td class="desc">Copy a repo onto the laptop, inside your course folder</td>
+            <td class="ex">git clone git@github.com:Python-in-Earth-Science/&lt;repo-name&gt;.git</td>
+            <td class="out">Cloning into &#x27;&lt;repo-name&gt;&#x27;...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Common Setup Errors -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Common Setup Errors</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>You see</th><th>What to do</th><th>Why it happens</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr data-search="conda not recognized windows powershell">
+            <td class="fn">'conda' is not recognized</td>
+            <td class="desc">Open <strong>Anaconda Prompt</strong> instead</td>
+            <td class="desc">You&#x27;re in PowerShell or Command Prompt</td>
+            <td class="out">(Start menu → Anaconda Prompt)</td>
+          </tr>
+          <tr data-search="conda command not found mac">
+            <td class="fn">conda: command not found</td>
+            <td class="desc">Quit Terminal completely and reopen it</td>
+            <td class="desc">Terminal doesn&#x27;t know about Anaconda yet</td>
+            <td class="out">(still broken? ask Dr. Morey)</td>
+          </tr>
+          <tr data-search="git not recognized command not found environment">
+            <td class="fn">git: command not found / 'git' is not recognized</td>
+            <td class="desc">Activate the environment; git is installed inside it</td>
+            <td class="desc">You&#x27;re in (base), not (ees3350)</td>
+            <td class="out">conda activate ees3350</td>
+          </tr>
+          <tr data-search="mac command line developer tools popup">
+            <td class="fn">Mac asks to install "command line developer tools"</td>
+            <td class="desc">Click <strong>Cancel</strong>, then activate the environment</td>
+            <td class="desc">git ran outside the environment</td>
+            <td class="out">conda activate ees3350</td>
+          </tr>
+          <tr data-search="permission denied publickey laptop">
+            <td class="fn">Permission denied (publickey)</td>
+            <td class="desc">Give GitHub this laptop&#x27;s key; copy the <strong>whole</strong> line</td>
+            <td class="desc">GitHub doesn&#x27;t have this laptop&#x27;s key</td>
+            <td class="out">(redo: show key → paste in GitHub)</td>
+          </tr>
+          <tr data-search="host key verification failed yes">
+            <td class="fn">Host key verification failed</td>
+            <td class="desc">Run the test again and type <strong>yes</strong></td>
+            <td class="desc">You pressed Enter instead of typing yes</td>
+            <td class="out">ssh -T git@github.com</td>
+          </tr>
+          <tr data-search="jupyter wrong folder file browser">
+            <td class="fn">JupyterLab shows the wrong folder</td>
+            <td class="desc">Stop it, cd to your course folder, start again</td>
+            <td class="desc">It opens wherever you launched it from</td>
+            <td class="out">Ctrl+C
+cd ~/EES3350
+jupyter lab</td>
+          </tr>
+          <tr data-search="modulenotfounderror laptop environment kernel">
+            <td class="fn">ModuleNotFoundError</td>
+            <td class="desc">Relaunch JupyterLab from the (ees3350) window</td>
+            <td class="desc">The notebook isn&#x27;t using the course environment</td>
+            <td class="out">conda activate ees3350
+jupyter lab</td>
+          </tr>
+          <tr data-search="onedrive sync git locked windows">
+            <td class="fn">Git errors in a OneDrive folder</td>
+            <td class="desc">Keep your course folder outside synced Documents/Desktop</td>
+            <td class="desc">OneDrive locks files while it syncs</td>
+            <td class="out">cd %USERPROFILE%
+mkdir EES3350</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /sheet-local-setup -->
 
   <!-- ══════════════════════════════════════
        SHEET: LOOPS
@@ -6409,13 +6672,240 @@ integrate.trapezoid(daily_q, dx=86400)</td>
 
   </div><!-- /sheet-scipy -->
 
+    <!-- ══════════════════════════════════════
+       SHEET: SCRIPTS & MODULES
+  ══════════════════════════════════════ -->
+  <div class="sheet" id="sheet-scripts">
+    <div class="sheet-intro">
+      <div class="sheet-title">Scripts &amp; Modules</div>
+      <p class="sheet-desc">Code that lives outside a notebook: <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">.py</code> scripts you run, modules of your own functions that you import, and habits that make a notebook run on someone else's computer. Examples use <code style="font-family:monospace;background:var(--code-bg);padding:1px 5px;border-radius:3px;">rainier_tools.py</code> from Lecture 35.</p>
+    </div>
+
+    <!-- Scripts (.py files) -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Scripts (.py files)</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="script py file plain text create">
+            <td class="fn">a .py file</td>
+            <td class="desc">Plain-text Python, no cells and no outputs. Make one in JupyterLab: File → New → Python File</td>
+            <td class="ex"># hello.py
+print(&quot;Hello from a script!&quot;)</td>
+            <td class="out">(nothing until you run it)</td>
+          </tr>
+          <tr data-search="python run script terminal">
+            <td class="fn">python file.py</td>
+            <td class="desc">Run a script from a terminal. It only shows what you <strong>print</strong></td>
+            <td class="ex">python hello.py</td>
+            <td class="out">Hello from a script!</td>
+          </tr>
+          <tr data-search="run script from notebook bang">
+            <td class="fn">!python file.py</td>
+            <td class="desc">Run a script from a notebook cell</td>
+            <td class="ex">!python hello.py</td>
+            <td class="out">Hello from a script!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Your Own Module -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Your Own Module</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="import own module py file alias">
+            <td class="fn">import my_module as alias</td>
+            <td class="desc">Import your own .py file (in the same folder as the notebook), without the .py</td>
+            <td class="ex">import rainier_tools as rt</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="call function from module dot">
+            <td class="fn">alias.function()</td>
+            <td class="desc">Use a function from it with dot notation</td>
+            <td class="ex">red = rt.read_band(path)</td>
+            <td class="out">(an array, same as before)</td>
+          </tr>
+          <tr data-search="from import one function module">
+            <td class="fn">from my_module import function</td>
+            <td class="desc">Import just one function, then call it by its own name</td>
+            <td class="ex">from rainier_tools import normalized_difference</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="help docstring module function">
+            <td class="fn">help(alias.function)</td>
+            <td class="desc">Show a function&#x27;s docstring, for your functions too</td>
+            <td class="ex">help(rt.read_band)</td>
+            <td class="out">Help on function read_band in module rainier_tools:
+...</td>
+          </tr>
+          <tr data-search="dir list module contents">
+            <td class="fn">dir(alias)</td>
+            <td class="desc">List what&#x27;s inside the module</td>
+            <td class="ex">dir(rt)</td>
+            <td class="out">[..., &#x27;normalized_difference&#x27;, &#x27;read_band&#x27;]</td>
+          </tr>
+          <tr data-search="edited module restart kernel reload">
+            <td class="fn">Kernel → Restart Kernel</td>
+            <td class="desc">After you edit the .py file, restart and import again: Python keeps the copy it imported first</td>
+            <td class="ex">(Kernel → Restart Kernel, then rerun the import cell)</td>
+            <td class="out">(new version loaded)</td>
+          </tr>
+          <tr data-search="autoreload reload module automatically">
+            <td class="fn">%load_ext autoreload</td>
+            <td class="desc">Re-import your modules every time you run a cell, so edits show up without a restart</td>
+            <td class="ex">%load_ext autoreload
+%autoreload 2</td>
+            <td class="out">(no output)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Script and Module in One File -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Script and Module in One File</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="if name main script module">
+            <td class="fn">if __name__ == "__main__":</td>
+            <td class="desc">Code under it runs with <strong>python file.py</strong> but not when another file imports the file</td>
+            <td class="ex">def main():
+    print(&quot;Running as a script&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()</td>
+            <td class="out">python rainier_tools.py → Running as a script
+import rainier_tools  → (nothing)</td>
+          </tr>
+          <tr data-search="__name__ module name">
+            <td class="fn">__name__</td>
+            <td class="desc">The module&#x27;s own name, or <strong>&quot;__main__&quot;</strong> for the file you ran directly</td>
+            <td class="ex">print(rt.__name__)</td>
+            <td class="out">rainier_tools</td>
+          </tr>
+          <tr data-search="package folder __init__ py">
+            <td class="fn">folder/__init__.py</td>
+            <td class="desc">A folder with an <strong>__init__.py</strong> file is a <strong>package</strong>: a group of modules you import together</td>
+            <td class="ex">my_package/
+    __init__.py
+    tools.py</td>
+            <td class="out">(a folder layout)</td>
+          </tr>
+          <tr data-search="import from package module">
+            <td class="fn">from package import module</td>
+            <td class="desc">Import a module from inside a package</td>
+            <td class="ex">from my_package import tools</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="driver script run model">
+            <td class="fn">driver script</td>
+            <td class="desc">A short script that sets the inputs and runs code kept in modules (like driver.py in the long-brake model)</td>
+            <td class="ex">python driver.py</td>
+            <td class="out">(whatever the model prints)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Notebooks That Run Anywhere -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Notebooks That Run Anywhere</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="restart run all kernel reproducible">
+            <td class="fn">Restart &amp; Run All</td>
+            <td class="desc">Kernel → Restart Kernel and Run All Cells. If it finishes with no errors, it will run for someone else too. Do it before you submit</td>
+            <td class="ex">(Kernel menu)</td>
+            <td class="out">(every cell runs, top to bottom)</td>
+          </tr>
+          <tr data-search="hidden state deleted cell variable still exists">
+            <td class="fn">hidden state</td>
+            <td class="desc">A variable from a deleted or changed cell still lives in the kernel, so the notebook works for you until it restarts</td>
+            <td class="ex">threshold = 0.4   # cell later deleted
+print(threshold)  # still works... until a restart</td>
+            <td class="out">0.4  → after restart: NameError</td>
+          </tr>
+          <tr data-search="relative path data folder repo portable">
+            <td class="fn">relative paths</td>
+            <td class="desc">Point to files from the notebook&#x27;s own folder, with the data inside the repo</td>
+            <td class="ex">from pathlib import Path
+data = Path(&quot;data&quot;) / &quot;gauges.csv&quot;</td>
+            <td class="out">(works on any computer)</td>
+          </tr>
+          <tr data-search="absolute path home jupyter breaks">
+            <td class="fn">absolute paths (avoid)</td>
+            <td class="desc">A path that starts at your own home folder breaks on anyone else&#x27;s computer</td>
+            <td class="ex">&quot;/home/jupyter-adasmith/Smith_EES3350/data/gauges.csv&quot;</td>
+            <td class="out">FileNotFoundError on a teammate&#x27;s laptop</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Common Errors -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">Common Errors</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Error</th><th>What to do</th><th>Why it happens</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr data-search="modulenotfounderror no module named">
+            <td class="fn">ModuleNotFoundError: No module named 'rainier_tools'</td>
+            <td class="desc">Put the notebook and the .py file in the same folder (or install the package)</td>
+            <td class="desc">Python looks for modules next to the notebook and in the environment</td>
+            <td class="out">!ls   # is rainier_tools.py here?</td>
+          </tr>
+          <tr data-search="edited py nothing changed">
+            <td class="fn">(no error) I edited my .py, but nothing changed</td>
+            <td class="desc">Restart the kernel and import again, or use autoreload</td>
+            <td class="desc">The first import is kept for the whole session</td>
+            <td class="out">%load_ext autoreload
+%autoreload 2</td>
+          </tr>
+          <tr data-search="nameerror after restart run all">
+            <td class="fn">NameError after Restart &amp; Run All</td>
+            <td class="desc">Add back the line that defines the variable, above where it&#x27;s used</td>
+            <td class="desc">The notebook depended on hidden state</td>
+            <td class="out">threshold = 0.4</td>
+          </tr>
+          <tr data-search="filenotfounderror path another computer">
+            <td class="fn">FileNotFoundError on someone else&#x27;s computer</td>
+            <td class="desc">Use a relative path and keep the file inside the repo</td>
+            <td class="desc">The path pointed into your own home folder, or the file wasn&#x27;t committed</td>
+            <td class="out">Path(&quot;data&quot;) / &quot;gauges.csv&quot;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /sheet-scripts -->
+
   <!-- ══════════════════════════════════════
        SHEET: TERMINAL
   ══════════════════════════════════════ -->
   <div class="sheet" id="sheet-terminal">
     <div class="sheet-intro">
       <div class="sheet-title">Terminal</div>
-      <p class="sheet-desc">Commands you type into the ExploreHub terminal (File → New → Terminal) to move around, look at, and manage files. The same jobs the <strong>os</strong> and <strong>pathlib</strong> tabs do from Python, done directly. Git commands are on the <strong>Git</strong> tab.</p>
+      <p class="sheet-desc">Commands you type into a terminal to move around, look at, and manage files: the ExploreHub terminal (File → New → Terminal) or Terminal on a Mac. Anaconda Prompt on Windows uses different names for some of them: see <strong>On Windows</strong> at the bottom. The same jobs the <strong>os</strong> and <strong>pathlib</strong> tabs do from Python, done directly. Git commands are on the <strong>Git</strong> tab.</p>
     </div>
 
     <div class="section">
@@ -6731,7 +7221,80 @@ ls</td>
         </tbody>
       </table>
     </div>
-  </div>
+    <!-- On Windows -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-label">On Windows (Anaconda Prompt)</span>
+        <div class="section-rule"></div>
+      </div>
+      <table class="cheat-table">
+        <thead><tr><th>Command</th><th>Description</th><th>Example</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr data-search="windows anaconda prompt pwd cd where am i">
+            <td class="fn">cd</td>
+            <td class="desc">With nothing after it, prints the folder you&#x27;re in (like <strong>pwd</strong>)</td>
+            <td class="ex">cd</td>
+            <td class="out">C:\Users\ada\EES3350</td>
+          </tr>
+          <tr data-search="windows dir ls list files">
+            <td class="fn">dir</td>
+            <td class="desc">List what&#x27;s in a folder (like <strong>ls</strong>)</td>
+            <td class="ex">dir</td>
+            <td class="out">12/07/2026  02:10 PM    &lt;DIR&gt;   smart-rocks</td>
+          </tr>
+          <tr data-search="windows userprofile home tilde">
+            <td class="fn">%USERPROFILE%</td>
+            <td class="desc">Your home folder (like <strong>~</strong>)</td>
+            <td class="ex">cd %USERPROFILE%\EES3350</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="windows type cat show file">
+            <td class="fn">type file</td>
+            <td class="desc">Print a file (like <strong>cat</strong>)</td>
+            <td class="ex">type %USERPROFILE%\.ssh\id_ed25519.pub</td>
+            <td class="out">ssh-ed25519 AAAAC3Nza... you@vanderbilt.edu</td>
+          </tr>
+          <tr data-search="windows copy cp">
+            <td class="fn">copy file destination</td>
+            <td class="desc">Copy a file (like <strong>cp</strong>)</td>
+            <td class="ex">copy notes.txt backup.txt</td>
+            <td class="out">1 file(s) copied.</td>
+          </tr>
+          <tr data-search="windows move mv rename">
+            <td class="fn">move old new</td>
+            <td class="desc">Move or rename (like <strong>mv</strong>)</td>
+            <td class="ex">move draft.ipynb drafts\</td>
+            <td class="out">1 file(s) moved.</td>
+          </tr>
+          <tr data-search="windows del rm delete file">
+            <td class="fn">del file</td>
+            <td class="desc">Delete a file (like <strong>rm</strong>; no undo)</td>
+            <td class="ex">del scratch.txt</td>
+            <td class="out">(no output)</td>
+          </tr>
+          <tr data-search="windows rmdir delete folder rm -r">
+            <td class="fn">rmdir /s folder</td>
+            <td class="desc">Delete a folder and everything in it (like <strong>rm -r</strong>)</td>
+            <td class="ex">rmdir /s old_folder</td>
+            <td class="out">old_folder, Are you sure (Y/N)?</td>
+          </tr>
+          <tr data-search="windows cls clear screen">
+            <td class="fn">cls</td>
+            <td class="desc">Clear the screen (like <strong>clear</strong>)</td>
+            <td class="ex">cls</td>
+            <td class="out">(screen clears)</td>
+          </tr>
+          <tr data-search="windows backslash path separator">
+            <td class="fn">\ (backslash)</td>
+            <td class="desc">Windows separates folders with \ instead of /. Git and Python accept / too</td>
+            <td class="ex">cd EES3350\smart-rocks</td>
+            <td class="out">(no output)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    </div>
 
 
 
